@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Harbor &amp; Key — Hotel Booking System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand"><span class="key-icon">&#8942;</span>Harbor &amp; Key</div>
+    <nav>
+      <a href="read.php">Bookings</a>
+      <a href="create.php">New Booking</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Main System — Port 80</span>
+      <h1>Every reservation, one ledger.</h1>
+      <p>Harbor &amp; Key is the front desk's booking system. Create, review, and update guest
+      reservations, and assign the staff member on duty — pulled live from the
+      Employee Microservice running on port 81.</p>
+      <div class="actions-row" style="margin-top:26px;">
+        <a class="btn btn-brass" href="create.php">+ New Booking</a>
+        <a class="btn btn-outline" href="read.php">View All Bookings</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>Harbor &amp; Key Hotel Booking System &middot; Main System (Port 80) &middot; talks to Employee Microservice (Port 81)</footer>
+
+</body>
+</html>

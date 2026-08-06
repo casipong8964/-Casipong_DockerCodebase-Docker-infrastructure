@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+
+  # ---------------------------------------------------------
+  # NGINX — Web server. Serves BOTH systems on different ports:
+  #   :80  -> Main System   (Hotel Booking CRUD)
+  #   :81  -> Microservice  (Employee API)
+  # ---------------------------------------------------------
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_web
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./main_system:/var/www/main_system
+      - ./microservice:/var/www/microservice
+    depends_on:
+      - php
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------
+  # PHP — Application server (shared by both systems).
+  # Custom build on top of the Devilbox PHP-FPM work image.
+  # ---------------------------------------------------------
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: php_fpm
+    volumes:
+      - ./main_system:/var/www/main_system
+      - ./microservice:/var/www/microservice
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------
+  # MYSQL — Shared database server.
+  # Holds two logical databases: hotel_db and employee_db.
+  # ---------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: hotel_db
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/init:/docker-entrypoint-initdb.d
+      - ./mysql/data:/var/lib/mysql
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------
+  # PHPMYADMIN — Database management UI.
+  # ---------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin_ui
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root_password
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------
+  # WORKSPACE — Dev/debug container (composer, cli, mysql client, etc).
+  # ---------------------------------------------------------
+  workspace:
+    image: devilbox/php-fpm:8.2-work
+    container_name: dev_workspace
+    tty: true
+    volumes:
+      - ./:/shared/httpd
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  # ---------------------------------------------------------
+  # REDIS — Cache layer (available for session/query caching).
+  # ---------------------------------------------------------
+  redis:
+    image: redis:alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/data:/data
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge

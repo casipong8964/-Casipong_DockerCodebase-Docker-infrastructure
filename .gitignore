@@ -1,0 +1,14 @@
+# Database & cache volumes (generated at runtime, don't commit)
+mysql/data/*
+!mysql/data/.gitkeep
+redis/data/*
+!redis/data/.gitkeep
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env files if you add one later
+.env
